@@ -1032,7 +1032,8 @@ impl TextWrapper {
     fn estimated_bytes_per_row(&self, width: Pixels, cx: &App) -> usize {
         let text_system = cx.text_system();
         let char_width = text_system
-            .ch_width(text_system.resolve_font(&self.font), self.font_size)
+            .typographic_bounds(text_system.resolve_font(&self.font), self.font_size, '0')
+            .map(|bounds| bounds.size.width)
             .unwrap_or(self.font_size.half());
         if char_width <= px(0.) {
             return usize::MAX;

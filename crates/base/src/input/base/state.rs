@@ -4,8 +4,8 @@
 //! https://github.com/zed-industries/zed/blob/main/crates/gpui/examples/input.rs
 use gpui::TextAlign;
 use gpui::{
-    Action, App, AppContext, Bounds, ClipboardItem, Context, Edges, Entity, EntityInputHandler,
-    EventEmitter, FocusHandle, Focusable, Hsla, InteractiveElement as _, IntoElement, KeyBinding,
+    Action, App, AppContext, Bounds, ClipboardItem, ClipboardKind, Context, Edges, Entity,
+    EntityInputHandler, EventEmitter, FocusHandle, Focusable, Hsla, InteractiveElement as _, IntoElement, KeyBinding,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point,
     Render, ScrollEvent, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled as _,
     Subscription, UTF16Selection, WeakFocusHandle, Window, actions, div, point,
@@ -3839,7 +3839,10 @@ impl<M: InputModeKind> InputBaseState<M> {
         window: &mut Window,
         _: &mut Context<Self>,
     ) {
+        #[cfg(target_os = "macos")]
         window.show_character_palette();
+        #[cfg(not(target_os = "macos"))]
+        let _ = window;
     }
 
     /// The text of every non-empty selection, in document order.
@@ -3869,7 +3872,7 @@ impl<M: InputModeKind> InputBaseState<M> {
 
         let texts = self.selected_texts();
 
-        cx.write_to_clipboard(ClipboardItem::new_string(texts.join("\n")));
+        cx.write_clipboard(ClipboardKind::Standard, ClipboardItem::new_string(texts.join("\n")));
     }
 
     pub(super) fn cut(&mut self, _: &Cut, window: &mut Window, cx: &mut Context<Self>) {
@@ -3879,7 +3882,7 @@ impl<M: InputModeKind> InputBaseState<M> {
 
         let texts = self.selected_texts();
 
-        cx.write_to_clipboard(ClipboardItem::new_string(texts.join("\n")));
+        cx.write_clipboard(ClipboardKind::Standard, ClipboardItem::new_string(texts.join("\n")));
 
         self.undo_manager.set_pending_intent(EditIntent::Atomic);
         self.replace_text_in_range_silent(None, "", window, cx);
@@ -3889,7 +3892,7 @@ impl<M: InputModeKind> InputBaseState<M> {
         if !self.is_editable() {
             return;
         }
-        if let Some(clipboard) = cx.read_from_clipboard() {
+        if let Some(clipboard) = cx.read_clipboard(ClipboardKind::Standard) {
             self.insert_clipboard(clipboard, window, cx);
             return;
         }
@@ -3897,7 +3900,7 @@ impl<M: InputModeKind> InputBaseState<M> {
         // asynchronous and permission-gated (the web), so fall back to the
         // real read. It has to start here, still inside the user activation
         // that dispatched `Paste`, or the browser refuses the read.
-        let read = cx.read_from_clipboard_async();
+        let read = cx.read_clipboard_async(ClipboardKind::Standard);
         let target = self.paste_target();
         cx.spawn_in(window, async move |this, cx| match read.await {
             Ok(Some(clipboard)) => {

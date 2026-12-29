@@ -517,7 +517,7 @@ pub(crate) fn observe_scroll(
     if phase.capture()
         && (matches!(event.touch_phase, TouchPhase::Ended | TouchPhase::Cancelled)
             || (event.touch_phase == TouchPhase::Moved
-                && event.delta.pixel_delta(px(1.)) == Point::default()))
+                && event.delta.pixel_delta(px(1.), gpui::size(px(1.), px(1.))) == Point::default()))
     {
         // Keep the acquired owner's phase even when the pointer left its
         // viewport or a child consumes the packet. The real consumer still
@@ -535,7 +535,7 @@ pub(crate) fn observe_scroll(
         owner.pending_start = None;
     }
     let terminal = matches!(event.touch_phase, TouchPhase::Ended | TouchPhase::Cancelled);
-    let moved = event.delta.pixel_delta(px(1.)) != Point::default();
+    let moved = event.delta.pixel_delta(px(1.), gpui::size(px(1.), px(1.))) != Point::default();
     if phase.capture() {
         if event.touch_phase == TouchPhase::Started {
             owner.pending_start = Some(id);
@@ -553,7 +553,7 @@ pub(crate) fn observe_scroll(
 /// Its bubble fallback can run after the unclaimed-terminal cleanup.
 pub(crate) fn scroll_start_pending(event: &ScrollEvent, window: &Window, cx: &App) -> bool {
     event.touch_phase != TouchPhase::Started
-        && event.delta.pixel_delta(px(1.)) != Point::default()
+        && event.delta.pixel_delta(px(1.), gpui::size(px(1.), px(1.))) != Point::default()
         && cx.try_global::<ScrollOwner>().is_some_and(|owner| {
             owner.pending_start == Some(window.window_handle().window_id())
                 || owner.claim.is_some_and(|claim| {
@@ -564,7 +564,7 @@ pub(crate) fn scroll_start_pending(event: &ScrollEvent, window: &Window, cx: &Ap
 
 /// Take a physical start only when an area acquires a nonzero packet.
 pub(crate) fn take_scroll_start(event: &ScrollEvent, window: &Window, cx: &mut App) -> bool {
-    if event.delta.pixel_delta(px(1.)) == Point::default() {
+    if event.delta.pixel_delta(px(1.), gpui::size(px(1.), px(1.))) == Point::default() {
         return false;
     }
     let pending = cx.default_global::<ScrollOwner>().pending_start.take();
@@ -605,7 +605,7 @@ pub(crate) fn take_scroll(hitbox: HitboxId, event: &ScrollEvent, cx: &mut App) -
         return None;
     }
     let claim = owner.claim.take().unwrap();
-    if event.delta.pixel_delta(px(1.)) != Point::default()
+    if event.delta.pixel_delta(px(1.), gpui::size(px(1.), px(1.))) != Point::default()
         || matches!(event.touch_phase, TouchPhase::Ended | TouchPhase::Cancelled)
     {
         owner.pending_start = None;
