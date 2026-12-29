@@ -2,7 +2,7 @@
 use crate::input::Copy;
 use crate::{StyledExt, TextSelectionLayer};
 use gpui::{
-    Action, AnyElement, AnyView, App, AppContext, ClipboardItem, Context, Div, Entity, Global,
+    Action, AnyElement, AnyView, App, AppContext, ClipboardItem, ClipboardKind, Context, Div, Entity, Global,
     InteractiveElement, IntoElement, KeyBinding, ParentElement, Render, Stateful, StyleRefinement,
     Styled, Subscription, Window, actions, div, prelude::FluentBuilder as _,
 };
@@ -307,7 +307,7 @@ fn copy_selection(window: &mut Window, cx: &mut App) -> bool {
     if text.is_empty() {
         return false;
     }
-    cx.write_to_clipboard(ClipboardItem::new_string(text.to_string()));
+    cx.write_clipboard(ClipboardKind::Standard, ClipboardItem::new_string(text.to_string()));
     true
 }
 impl Styled for Root {
