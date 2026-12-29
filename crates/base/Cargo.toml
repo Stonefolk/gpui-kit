@@ -35,7 +35,7 @@ default = ["gpui-pre"]
 gpui-pre = ["dep:gpui"]
 gpui-fast = ["dep:gpui-fast"]
 decimal = ["dep:rust_decimal"]
-test-support = ["gpui?/test-support", "gpui-fast?/test-support", "dep:image"]
+test-support = ["gpui?/test-support", "dep:image"]
 inspector = ["gpui_macros/inspector", "gpui?/inspector", "gpui-fast?/inspector"]
 
 [dependencies]
