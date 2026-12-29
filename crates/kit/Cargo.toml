@@ -32,7 +32,7 @@ component = ["dep:gpui-component"]
 # The default icon set for `gpui-component`, `gpui_kit::assets`.
 assets = ["dep:gpui-kit-assets", "gpui-kit-assets/bundled"]
 # GPUI's test harness, native-platform rendering, and Kit UI test helpers.
-test-support = ["gpui?/test-support", "gpui_platform?/test-support", "gpui-base/test-support", "gpui-component?/test-support", "gpui-fast?/test-support", "gpui-fast-platform?/test-support"]
+test-support = ["gpui?/test-support", "gpui_platform?/test-support", "gpui-base/test-support"]
 # `gpui_kit::driver`: drive the application's real windows in-process from a
 # script or a local socket (input, screenshots, recordings) for verification.
 # It starts only in debug builds, unless `driver-in-release` is enabled, and
